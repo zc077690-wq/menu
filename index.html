@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>منيو المطاعم</title>
+
+<!-- خط عربي مزخرف -->
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:white;
+    font-family: 'Amiri', serif;
+    text-align:center;
+}
+
+.screen{
+    display:none;
+    padding:40px 20px;
+}
+
+.active{
+    display:block;
+}
+
+.btn{
+    background:#111;
+    border:3px solid gold;
+    color:white;
+    padding:30px;
+    margin:15px;
+    font-size:32px;
+    border-radius:20px;
+    width:95%;
+    cursor:pointer;
+    font-weight:bold;
+    text-shadow: 2px 2px #000;
+}
+
+.btn:hover{
+    background:#333;
+}
+
+.title{
+    font-size:50px;
+    color:gold;
+    margin-bottom:40px;
+    text-shadow: 3px 3px #000;
+}
+
+.price{
+    font-size:36px;
+    color:lightgreen;
+    margin:30px 0;
+    font-weight:bold;
+    text-shadow: 1px 1px #000;
+}
+
+.order{
+    background:darkgreen;
+    font-size:30px;
+    margin-top:20px;
+    font-weight:bold;
+    border:3px solid #0f0;
+}
+
+input{
+    font-size:28px;
+    width:80px;
+    text-align:center;
+    margin-top:15px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- الشاشة الأولى -->
+<div id="home" class="screen active">
+    <div class="title">🍽️ اختر المطعم</div>
+
+    <button class="btn" onclick="openMenu('liyal')">
+        منيو مطعم ليالي الفرات
+    </button>
+
+    <button class="btn" onclick="openMenu('sabirawi')">
+        منيو مطعم الصبيراوي
+    </button>
+</div>
+
+<!-- شاشة الأصناف -->
+<div id="menu" class="screen">
+    <div class="title" id="menuTitle">📋 منيو المطعم</div>
+
+    <div id="itemsLi"></div>
+    <div id="itemsSa"></div>
+
+    <button class="btn" onclick="goHome()">⬅ رجوع</button>
+</div>
+
+<!-- شاشة السعر + طلب واتساب -->
+<div id="price" class="screen">
+    <div class="title" id="itemName"></div>
+    <div class="price" id="itemPrice"></div>
+
+    <div id="itemCountDiv">
+        العدد: <input type="number" id="itemCount" value="1" min="1">
+    </div>
+
+    <button class="btn order" onclick="sendWhatsApp()">اضغط للطلب</button>
+
+    <button class="btn" onclick="backToMenu()">⬅ رجوع</button>
+</div>
+
+<script>
+let currentItem = '';
+let currentPrice = '';
+let currentMenu = '';
+
+const phoneNumber = '+9647885699227'; // الرقم اللي طلبته
+
+// الأصناف لكل مطعم
+const menus = {
+    liyal: [
+        {name:'سمك مسكوف', price:15000},
+        {name:'صينية مندي لحم', price:16000},
+        {name:'نفر مندي لحم', price:8000},
+        {name:'دجاجة مندي صينيتين', price:20000},
+        {name:'صينية نص دجاجة مندي', price:10000},
+        {name:'نفر مندي دجاج', price:5000},
+        {name:'كيلو كباب', price:20000},
+        {name:'نص كيلو كباب', price:10000},
+        {name:'نفر كباب', price:5000},
+        {name:'نص نفر كباب', price:3500},
+    ],
+    sabirawi: [
+        {name:'بيتزا كبير', price:8000},
+        {name:'بيتزا وسط', price:6000},
+        {name:'بيتزا صغير', price:3000},
+        {name:'بركر دبل', price:2000},
+        {name:'بركر عادي', price:1000},
+        {name:'صاج دجاج', price:2000},
+        {name:'صاج فلافل', price:1000},
+        {name:'وجبه صاج دجاج', price:3000},
+        {name:'وجبه صاج فلافل', price:2000},
+        {name:'وجبه كنتاكي', price:7000},
+        {name:'نص وجبه كنتاكي', price:3500},
+        {name:'ريزو', price:3000},
+        {name:'لفه كص دجاج', price:1000}
+    ]
+}
+
+function openMenu(menu){
+    currentMenu = menu;
+    document.getElementById("menuTitle").innerText = menu==='liyal' ? "📋 منيو ليالي الفرات" : "📋 منيو الصبيراوي";
+
+    let container = menu==='liyal' ? document.getElementById("itemsLi") : document.getElementById("itemsSa");
+    container.innerHTML = '';
+
+    menus[menu].forEach(item=>{
+        let btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = item.name;
+        btn.onclick = ()=>{showPrice(item.name, item.price)};
+        container.appendChild(btn);
+    });
+
+    showScreen("menu");
+}
+
+function showPrice(name, price){
+    currentItem = name;
+    currentPrice = price;
+    document.getElementById("itemName").innerText = name;
+    document.getElementById("itemPrice").innerText = "السعر: "+price+" دينار";
+    document.getElementById("itemCount").value = 1;
+    showScreen("price");
+}
+
+function showScreen(id){
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function goHome(){
+    showScreen("home");
+}
+
+function backToMenu(){
+    openMenu(currentMenu);
+}
+
+function sendWhatsApp(){
+    let count = document.getElementById("itemCount").value || 1;
+    let total = currentPrice * count;
+    let text = `طلب من ${currentMenu==='liyal'?'ليالي الفرات':'الصبيراوي'}:\n${currentItem}\nالعدد: ${count}\nالسعر: ${total} دينار`;
+    let url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+    window.open(url,'_blank');
+}
+</script>
+
+</body>
+</html>
